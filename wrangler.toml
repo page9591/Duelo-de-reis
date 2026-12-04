@@ -4,27 +4,20 @@ compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
-# --- Frontend: está na RAIZ do repo ---
-# No Pages: Build command = (nenhum) | Output directory = . (raiz)
-# Variável no Pages: WORKER_URL = https://duelo-de-reis.<seu-subdominio>.workers.dev
-
 [vars]
 PUBLIC_APP_NAME = "Duelo de Reis"
 DEFAULT_TIME_CONTROL = "5+0"
 
-# --- D1 ---
 [[d1_databases]]
 binding = "DB"
 database_name = "duelo-de-reis-db"
-database_id = "94986cb6-3900-43db-ab46-55c547edb6fe"
+database_id = "COLA_AQUI_O_ID_QUE_VOCE_COPIOU"
 migrations_dir = "./migrations"
 
-# --- R2 ---
 [[r2_buckets]]
 binding = "ASSETS"
 bucket_name = "duelo-de-reis-assets"
 
-# --- Durable Objects: 1 sala = 1 objeto ---
 [[durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
@@ -33,7 +26,6 @@ class_name = "GameRoom"
 new_sqlite_classes = ["GameRoom"]
 new_classes = ["GameRoom"]
 
-# --- Assets do Worker (fallback se não usar Pages) ---
 [assets]
 directory = "./"
 not_found_handling = "single-page-application"
