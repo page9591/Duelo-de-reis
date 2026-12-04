@@ -149,4 +149,81 @@ function allLegal(white){
 }
 function doMove(fr,fc,tr,tc){
   const p=board[fr][fc]; const cap=board[tr][tc];
-  if(cap){ if(isWhite(cap
+  if(cap){ if(isWhite(cap)) capturedB.push(cap); else capturedW.push(cap); }
+  board[tr][tc]=p; board[fr][fc]='';
+  if(p==='P'&&tr===0) board[tr][tc]='Q';
+  if(p==='p'&&tr===7) board[tr][tc]='q';
+  const files='abcdefgh'; history.push(files[fc]+(8-fr)+' → '+files[tc]+(8-tr));
+  turn=turn==='w'?'b':'w';
+  const oppWhite=turn==='w';
+  const oppMoves=allLegal(oppWhite);
+  if(oppMoves.length===0){
+    over=true; gameOn=false;
+    if(inCheck(oppWhite)){ updateStatus(turn==='w'?'Xeque-mate! Pretas venceram!':'Xeque-mate! Você venceu! 🎉'); }
+    else updateStatus('Empate! Rei afogado.');
+  } else if(inCheck(oppWhite)){ updateStatus('Xeque! Vez das '+(turn==='w'?'Brancas':'Pretas')); }
+  render();
+  if(gameOn&&!over&&turn==='b'&&document.getElementById('mode').value==='ai'){
+    setTimeout(aiMove,400);
+  }
+}
+function aiMove(){
+  if(!gameOn||over) return;
+  const moves=allLegal(false); if(!moves.length) return;
+  // Nível alto: prefere captura
+  let caps=moves.filter(([r,c,nr,nc])=>board[nr][nc]);
+  let pick;
+  const lvl=parseInt(document.getElementById('level').value||'5');
+  if(lvl>=3&&caps.length&&Math.random()<0.8) pick=caps[Math.floor(Math.random()*caps.length)];
+  else pick=moves[Math.floor(Math.random()*moves.length)];
+  doMove(pick[0],pick[1],pick[2],pick[3]);
+}
+function render(){
+  boardEl.innerHTML='';
+  const files='abcdefgh';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const d=document.createElement('div');
+    const light=(r+c)%2===0;
+    d.className='sq '+(light?'light':'dark');
+    const p=board[r][c];
+    if(p){ const span=document.createElement('span'); span.textContent=PIECES[p]; span.className=isWhite(p)?'piece-w':'piece-b'; d.appendChild(span); }
+    if(selected&&selected[0]===r&&selected[1]===c) d.classList.add('sel');
+    if(legal.some(([lr,lc])=>lr===r&&lc===c)){ d.classList.add(board[r][c]?'cap':'hint'); }
+    if(r===0&&c===0){ const s=document.createElement('span'); s.className='coord'; s.style.top='2px'; s.style.left='4px'; s.textContent='8'; d.appendChild(s); }
+    if(r===7&&c===0){ const s=document.createElement('span'); s.className='coord'; s.style.bottom='2px'; s.style.left='4px'; s.textContent='a'; d.appendChild(s); }
+    d.onclick=()=>onSquare(r,c);
+    boardEl.appendChild(d);
+  }
+  turnTxt.textContent=turn==='w'?'Brancas':'Pretas';
+  turnDot.style.background=turn==='w'?'#fff':'#000';
+  turnDot.style.border=turn==='w'?'2px solid #000':'2px solid #fff';
+  capturedEl.textContent='Peças capturadas: '+(capturedW.length?capturedW.map(x=>PIECES[x]).join(' '):'—')+' | '+(capturedB.length?capturedB.map(x=>PIECES[x]).join(' '):'—');
+  movesLog.innerHTML='<b>Histórico:</b> '+(history.length?history.join(' • '):'Clique em Jogar para começar.');
+  document.getElementById('scoreW').textContent=capturedW.length;
+  document.getElementById('scoreB').textContent=capturedB.length;
+}
+function onSquare(r,c){
+  if(!gameOn||over){ updateStatus('Clique em Jogar para começar.'); return; }
+  const mode=document.getElementById('mode').value;
+  if(mode==='ai'&&turn==='b'){ return; }
+  const p=board[r][c];
+  if(selected){
+    if(legal.some(([lr,lc])=>lr===r&&lc===c)){ doMove(selected[0],selected[1],r,c); selected=null; legal=[]; return; }
+    if(p&&((turn==='w'&&isWhite(p))||(turn==='b'&&isBlack(p)))){ selected=[r,c]; legal=legalMoves(r,c); render(); return; }
+    selected=null; legal=[]; render(); return;
+  }
+  if(p&&((turn==='w'&&isWhite(p))||(turn==='b'&&isBlack(p)))){ selected=[r,c]; legal=legalMoves(r,c); render(); }
+}
+function updateStatus(t){ gameStatus.textContent=t; }
+document.getElementById('btnPlay').onclick=()=>{ startBoard(); };
+document.getElementById('btnNew').onclick=()=>{ startBoard(); };
+document.getElementById('btnUndo').onclick=()=>{
+  if(history.length<2){ updateStatus('Nada para voltar.'); return; }
+  // Volta simples: reinicia e rejoga até 1 lance antes - para celular, mais seguro reiniciar
+  updateStatus('Voltar: clique em Nova para recomeçar.');
+};
+startBoard();
+updateStatus('Pronto! Clique em Jogar. O tabuleiro 2D sempre aparece, mesmo sem 3D.');
+</script>
+</body>
+</html>
