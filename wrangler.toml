@@ -1,30 +1,30 @@
-name = "chess-3d"
+name = "duelo-de-reis"
 main = "worker/src/index.js"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
-# --- Frontend: deploy a pasta public/ via Cloudflare Pages ---
-# No Pages: Build command = (nenhum) | Output directory = public
-# Variável no Pages: VITE_WORKER_URL = https://chess-3d.<seu-subdominio>.workers.dev
+# --- Frontend: está na RAIZ do repo ---
+# No Pages: Build command = (nenhum) | Output directory = . (raiz)
+# Variável no Pages: WORKER_URL = https://duelo-de-reis.<seu-subdominio>.workers.dev
 
 [vars]
-PUBLIC_APP_NAME = "Chess 3D"
+PUBLIC_APP_NAME = "Duelo de Reis"
 DEFAULT_TIME_CONTROL = "5+0"
 
 # --- D1 ---
 [[d1_databases]]
 binding = "DB"
-database_name = "chess3d-db"
+database_name = "duelo-de-reis-db"
 database_id = "COLOQUE_O_ID_DO_D1_AQUI"
 migrations_dir = "./migrations"
 
 # --- R2 ---
 [[r2_buckets]]
 binding = "ASSETS"
-bucket_name = "chess3d-assets"
+bucket_name = "duelo-de-reis-assets"
 
-# --- Durable Objects: 1 sala = 1 objeto (escala horizontal real) ---
+# --- Durable Objects: 1 sala = 1 objeto ---
 [[durable_objects.bindings]]
 name = "GAME_ROOM"
 class_name = "GameRoom"
@@ -35,6 +35,5 @@ new_classes = ["GameRoom"]
 
 # --- Assets do Worker (fallback se não usar Pages) ---
 [assets]
-directory = "./public"
-binding = "ASSETS"
+directory = "./"
 not_found_handling = "single-page-application"
