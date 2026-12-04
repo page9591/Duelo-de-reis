@@ -2,228 +2,124 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Duelo de Reis - Xadrez 3D</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-<link rel="stylesheet" href="css/style.css">
-<!-- THREE.JS CORRIGIDO - cdnjs mais estável no celular -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duelo de Reis</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0f172a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-header{background:#1e293b;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
-.logo{font-size:20px;font-weight:900;letter-spacing:.5px}
-.logo span{color:#facc15}
-.badge{background:#facc15;color:#0f172a;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
-.wrap{max-width:980px;margin:0 auto;padding:14px}
-.controls{background:#1e293b;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.controls label{font-size:12px;opacity:.8}
-select,button{border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
-select{background:#0f172a;color:#fff;outline:none}
-.btn{background:#facc15;color:#0f172a}
-.btn2{background:#334155;color:#fff}
-.btn:active{transform:scale(.97)}
-.status{display:flex;justify-content:space-between;gap:10px;margin:12px 0;font-size:13px;font-weight:700}
-.pill{background:#1e293b;border-radius:999px;padding:8px 12px;flex:1;text-align:center}
-.pill small{display:block;font-weight:500;opacity:.7;font-size:11px}
-.board-wrap{background:#1e293b;border-radius:16px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:10px;overflow:hidden;border:3px solid #78350f}
-.sq{display:flex;align-items:center;justify-content:center;font-size:clamp(28px,8vw,52px);cursor:pointer;position:relative;user-select:none}
-.sq.light{background:#f0d9b5;color:#000}
-.sq.dark{background:#b58863;color:#000}
-.sq.sel{outline:4px solid #facc15;outline-offset:-4px;z-index:2}
-.sq.hint::after{content:"";width:22%;height:22%;background:rgba(0,0,0,.35);border-radius:50%;position:absolute}
-.sq.cap{outline:4px solid #ef4444;outline-offset:-4px}
-.sq.last{background:#fde68a!important}
-.piece-w{text-shadow:0 2px 0 #fff,0 0 6px rgba(255,255,255,.9)}
-.piece-b{text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.9)}
-.coord{position:absolute;font-size:10px;font-weight:800;opacity:.6}
-.captured{margin-top:10px;font-size:13px;min-height:20px;opacity:.9}
-.moves{margin-top:10px;background:#0f172a;border-radius:12px;padding:10px;font-size:13px;max-height:120px;overflow:auto;line-height:1.7}
-.turn-dot{width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block}
-@media(min-width:760px){.main{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:start}.controls{grid-column:1/-1}}
+body{background:#0f172a;color:#fff;font-family:system-ui,sans-serif}
+header{background:#1e293b;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:900}.logo span{color:#facc15}
+.badge{background:#facc15;color:#000;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px}
+.wrap{max-width:520px;margin:0 auto;padding:12px}
+.ctrl{background:#1e293b;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px}
+select,button{border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px}
+select{background:#0f172a;color:#fff;flex:1}
+.btn{background:#facc15;color:#000;flex:1}.btn2{background:#334155;color:#fff;flex:1}
+.info{display:flex;gap:8px;margin:12px 0}
+.pill{background:#1e293b;border-radius:999px;padding:10px;flex:1;text-align:center;font-size:13px;font-weight:700}
+.pill small{display:block;font-size:11px;opacity:.7;font-weight:500}
+#board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:12px;overflow:hidden;border:3px solid #78350f;background:#fff}
+.sq{display:flex;align-items:center;justify-content:center;font-size:clamp(30px,9vw,52px);cursor:pointer;position:relative}
+.light{background:#f0d9b5}.dark{background:#b58863}
+.sel{outline:4px solid #facc15;outline-offset:-4px;z-index:2}
+.hint::after{content:"";width:22%;height:22%;background:rgba(0,0,0,.4);border-radius:50%;position:absolute}
+.cap{outline:4px solid #ef4444;outline-offset:-4px}
+.w{text-shadow:0 2px 0 #fff,0 0 5px #fff}.b{text-shadow:0 2px 0 #000}
+.box{background:#1e293b;border-radius:14px;padding:12px;margin-top:12px;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">♞ <span>Duelo de Reis</span></div>
-<div class="badge">PAGES • ONLINE</div>
-</header>
-
+<header><div class="logo">♞ <span>Duelo de Reis</span></div><div class="badge">2D NORMAL</div></header>
 <div class="wrap">
-<div class="controls">
-<label>Modo</label>
+<div class="ctrl">
 <select id="mode"><option value="ai">Contra IA</option><option value="local">2 Jogadores</option></select>
-<label>Tempo</label>
-<select id="time"><option value="5">Rápida 5+0</option><option value="3">Blitz 3+0</option><option value="10">Clássica 10+0</option></select>
-<label>IA</label>
-<select id="level"><option value="1">Nv 1 - Fácil</option><option value="3">Nv 3 - Médio</option><option value="5" selected>Nv 5 - Difícil</option></select>
-<button class="btn" id="btnPlay">▶ Jogar</button>
-<button class="btn2" id="btnNew">↻ Nova</button>
-<button class="btn2" id="btnUndo">↩ Voltar</button>
+<select id="level"><option value="1">Nv 1 Fácil</option><option value="3">Nv 3 Médio</option><option value="5" selected>Nv 5 Difícil</option></select>
+<button class="btn" id="play">▶ Jogar</button>
+<button class="btn2" id="new">↻ Nova</button>
 </div>
-
-<div class="status">
-<div class="pill"><small>VEZ</small><span id="turnTxt">Brancas</span> <span class="turn-dot" id="turnDot"></span></div>
-<div class="pill"><small>BRANCAS • VOCÊ</small><span id="scoreW">0</span></div>
-<div class="pill"><small>PRETAS • IA</small><span id="scoreB">0</span></div>
+<div class="info">
+<div class="pill"><small>VEZ</small><span id="turn">Brancas</span></div>
+<div class="pill"><small>BRANCAS</small><span id="sW">0</span></div>
+<div class="pill"><small>PRETAS</small><span id="sB">0</span></div>
 </div>
-
-<div class="main">
-<div class="board-wrap">
 <div id="board"></div>
-<div class="captured" id="captured">Peças capturadas: —</div>
-<div class="moves" id="movesLog"><b>Histórico:</b> Clique em Jogar para começar. Clique numa peça branca para mover.</div>
+<div class="box" id="status">Clique em Jogar. Clique na peça branca e depois no quadrado para mover.</div>
+<div class="box" id="log"><b>Histórico:</b> —</div>
 </div>
-<div>
-<div class="board-wrap" style="margin-bottom:12px">
-<h3 style="font-size:15px;margin-bottom:8px">Como jogar</h3>
-<p style="font-size:13px;line-height:1.6;opacity:.9">1. Clique em <b>Jogar</b><br>2. Clique na sua peça branca<br>3. Clique no quadrado verde para mover<br>4. A IA joga sozinha de pretas</p>
-</div>
-<div class="board-wrap">
-<h3 style="font-size:15px;margin-bottom:8px">Status</h3>
-<p id="gameStatus" style="font-size:13px;line-height:1.6">Aguardando início...</p>
-</div>
-</div>
-</div>
-</div>
-
 <script>
-const PIECES={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-let board=[], turn='w', selected=null, legal=[], history=[], capturedW=[], capturedB=[], gameOn=false, over=false;
-const boardEl=document.getElementById('board');
-const turnTxt=document.getElementById('turnTxt');
-const turnDot=document.getElementById('turnDot');
-const movesLog=document.getElementById('movesLog');
-const gameStatus=document.getElementById('gameStatus');
-const capturedEl=document.getElementById('captured');
-
-function startBoard(){
-  board=[
-    ['r','n','b','q','k','b','n','r'],
-    ['p','p','p','p','p','p','p','p'],
-    ['','','','','','','',''],
-    ['','','','','','','',''],
-    ['','','','','','','',''],
-    ['','','','','','','',''],
-    ['P','P','P','P','P','P','P','P'],
-    ['R','N','B','Q','K','B','N','R']
-  ];
-  turn='w'; selected=null; legal=[]; history=[]; capturedW=[]; capturedB=[]; gameOn=true; over=false;
-  updateStatus('Jogo iniciado! Sua vez — Brancas.'); render();
+const P={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let B=[],turn='w',sel=null,legal=[],hist=[],capW=[],capB=[],on=false,over=false;
+const el=document.getElementById('board');
+function start(){
+B=[['r','n','b','q','k','b','n','r'],['p','p','p','p','p','p','p','p'],['','','','','','','',''],['','','','','','','',''],['','','','','','','',''],['','','','','','','',''],['P','P','P','P','P','P','P','P'],['R','N','B','Q','K','B','N','R']];
+turn='w';sel=null;legal=[];hist=[];capW=[];capB=[];on=true;over=false;setStatus('Jogo iniciado! Sua vez — Brancas.');render();
 }
 function inB(r,c){return r>=0&&r<8&&c>=0&&c<8}
-function isWhite(p){return p&&p===p.toUpperCase()}
-function isBlack(p){return p&&p===p.toLowerCase()}
-function isEnemy(p,white){return p&&((white&&isBlack(p))||(!white&&isWhite(p)))}
-function pseudoMoves(r,c){
-  const p=board[r][c]; if(!p) return [];
-  const white=isWhite(p); const t=p.toLowerCase(); const out=[];
-  const add=(rr,cc)=>{if(!inB(rr,cc))return false; if(!board[rr][cc]){out.push([rr,cc]);return true} if(isEnemy(board[rr][cc],white)){out.push([rr,cc]);return false} return false};
-  if(t==='p'){
-    const dir=white?-1:1; const start=white?6:1;
-    if(!board[r+dir][c]){out.push([r+dir,c]); if(r===start&&!board[r+2*dir][c]) out.push([r+2*dir,c]);}
-    for(const dc of [-1,1]){const nr=r+dir,nc=c+dc; if(inB(nr,nc)&&board[nr][nc]&&isEnemy(board[nr][nc],white)) out.push([nr,nc]);}
-  }
-  if(t==='n'){for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){const nr=r+dr,nc=c+dc; if(inB(nr,nc)&&(!board[nr][nc]||isEnemy(board[nr][nc],white))) out.push([nr,nc]);}}
-  if(t==='b'||t==='q'){for(const [dr,dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]){let nr=r+dr,nc=c+dc; while(inB(nr,nc)){if(!board[nr][nc]) out.push([nr,nc]); else {if(isEnemy(board[nr][nc],white)) out.push([nr,nc]); break;} nr+=dr; nc+=dc;}}}
-  if(t==='r'||t==='q'){for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){let nr=r+dr,nc=c+dc; while(inB(nr,nc)){if(!board[nr][nc]) out.push([nr,nc]); else {if(isEnemy(board[nr][nc],white)) out.push([nr,nc]); break;} nr+=dr; nc+=dc;}}}
-  if(t==='k'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue; const nr=r+dr,nc=c+dc; if(inB(nr,nc)&&(!board[nr][nc]||isEnemy(board[nr][nc],white))) out.push([nr,nc]);}}
-  return out;
+function isW(p){return p&&p===p.toUpperCase()}function isB(p){return p&&p===p.toLowerCase()}
+function enemy(p,w){return p&&((w&&isB(p))||(!w&&isW(p)))}
+function pseudo(r,c){
+const p=B[r][c];if(!p)return[];const w=isW(p),t=p.toLowerCase(),o=[];
+const add=(rr,cc)=>{if(!inB(rr,cc))return false;if(!B[rr][cc]){o.push([rr,cc]);return true}if(enemy(B[rr][cc],w)){o.push([rr,cc]);return false}return false};
+if(t==='p'){const d=w?-1:1,s=w?6:1;if(inB(r+d,c)&&!B[r+d][c]){o.push([r+d,c]);if(r===s&&!B[r+2*d][c])o.push([r+2*d,c]);}for(const dc of[-1,1]){const nr=r+d,nc=c+dc;if(inB(nr,nc)&&B[nr][nc]&&enemy(B[nr][nc],w))o.push([nr,nc]);}}
+if(t==='n'){for(const[dr,dc]of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){const nr=r+dr,nc=c+dc;if(inB(nr,nc)&&(!B[nr][nc]||enemy(B[nr][nc],w)))o.push([nr,nc]);}}
+if(t==='b'||t==='q'){for(const[dr,dc]of[[-1,-1],[-1,1],[1,-1],[1,1]]){let nr=r+dr,nc=c+dc;while(inB(nr,nc)){if(!B[nr][nc])o.push([nr,nc]);else{if(enemy(B[nr][nc],w))o.push([nr,nc]);break}nr+=dr;nc+=dc}}}
+if(t==='r'||t==='q'){for(const[dr,dc]of[[-1,0],[1,0],[0,-1],[0,1]]){let nr=r+dr,nc=c+dc;while(inB(nr,nc)){if(!B[nr][nc])o.push([nr,nc]);else{if(enemy(B[nr][nc],w))o.push([nr,nc]);break}nr+=dr;nc+=dc}}}
+if(t==='k'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;if(inB(nr,nc)&&(!B[nr][nc]||enemy(B[nr][nc],w)))o.push([nr,nc]);}}
+return o;
 }
-function findKing(white){const k=white?'K':'k'; for(let r=0;r<8;r++)for(let c=0;c<8;c++) if(board[r][c]===k) return [r,c]; return null}
-function inCheck(white){
-  const kp=findKing(white); if(!kp) return false; const [kr,kc]=kp;
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c]; if(!p) continue; if(white&&isBlack(p)||!white&&isWhite(p)){const ms=pseudoMoves(r,c); if(ms.some(([rr,cc])=>rr===kr&&cc===kc)) return true;}} return false;
-}
+function king(w){const k=w?'K':'k';for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(B[r][c]===k)return[r,c];return null}
+function check(w){const kp=king(w);if(!kp)return false;const[kr,kc]=kp;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=B[r][c];if(!p)continue;if(w&&isB(p)||!w&&isW(p)){if(pseudo(r,c).some(([rr,cc])=>rr===kr&&cc===kc))return true}}return false}
 function legalMoves(r,c){
-  const p=board[r][c]; if(!p) return [];
-  const white=isWhite(p);
-  return pseudoMoves(r,c).filter(([nr,nc])=>{
-    const orig=board[nr][nc]; const save=board[r][c]; board[nr][nc]=save; board[r][c]=''; const chk=inCheck(white); board[r][c]=save; board[nr][nc]=orig; return !chk;
-  });
+const p=B[r][c];if(!p)return[];const w=isW(p);
+return pseudo(r,c).filter(([nr,nc])=>{const o=B[nr][nc],s=B[r][c];B[nr][nc]=s;B[r][c]='';const ch=check(w);B[r][c]=s;B[nr][nc]=o;return !ch});
 }
-function allLegal(white){
-  let all=[]; for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c]; if(p&&((white&&isWhite(p))||(!white&&isBlack(p)))){legalMoves(r,c).forEach(([nr,nc])=>all.push([r,c,nr,nc]));}} return all;
-}
+function allLegal(w){let a=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=B[r][c];if(p&&((w&&isW(p))||(!w&&isB(p))))legalMoves(r,c).forEach(([nr,nc])=>a.push([r,c,nr,nc]));}return a}
 function doMove(fr,fc,tr,tc){
-  const p=board[fr][fc]; const cap=board[tr][tc];
-  if(cap){ if(isWhite(cap)) capturedB.push(cap); else capturedW.push(cap); }
-  board[tr][tc]=p; board[fr][fc]='';
-  if(p==='P'&&tr===0) board[tr][tc]='Q';
-  if(p==='p'&&tr===7) board[tr][tc]='q';
-  const files='abcdefgh'; history.push(files[fc]+(8-fr)+' → '+files[tc]+(8-tr));
-  turn=turn==='w'?'b':'w';
-  const oppWhite=turn==='w';
-  const oppMoves=allLegal(oppWhite);
-  if(oppMoves.length===0){
-    over=true; gameOn=false;
-    if(inCheck(oppWhite)){ updateStatus(turn==='w'?'Xeque-mate! Pretas venceram!':'Xeque-mate! Você venceu! 🎉'); }
-    else updateStatus('Empate! Rei afogado.');
-  } else if(inCheck(oppWhite)){ updateStatus('Xeque! Vez das '+(turn==='w'?'Brancas':'Pretas')); }
-  render();
-  if(gameOn&&!over&&turn==='b'&&document.getElementById('mode').value==='ai'){
-    setTimeout(aiMove,400);
-  }
+const p=B[fr][fc],cap=B[tr][tc];if(cap){if(isW(cap))capB.push(cap);else capW.push(cap)}
+B[tr][tc]=p;B[fr][fc]='';if(p==='P'&&tr===0)B[tr][tc]='Q';if(p==='p'&&tr===7)B[tr][tc]='q';
+const f='abcdefgh';hist.push(f[fc]+(8-fr)+' → '+f[tc]+(8-tr));turn=turn==='w'?'b':'w';
+const ow=turn==='w',ms=allLegal(ow);
+if(ms.length===0){over=true;on=false;setStatus(check(ow)?(turn==='w'?'Xeque-mate! Pretas venceram!':'Xeque-mate! Você venceu! 🎉'):'Empate!');}
+else if(check(ow))setStatus('Xeque! Vez das '+(turn==='w'?'Brancas':'Pretas'));
+render();
+if(on&&!over&&turn==='b'&&document.getElementById('mode').value==='ai')setTimeout(ai,400);
 }
-function aiMove(){
-  if(!gameOn||over) return;
-  const moves=allLegal(false); if(!moves.length) return;
-  // Nível alto: prefere captura
-  let caps=moves.filter(([r,c,nr,nc])=>board[nr][nc]);
-  let pick;
-  const lvl=parseInt(document.getElementById('level').value||'5');
-  if(lvl>=3&&caps.length&&Math.random()<0.8) pick=caps[Math.floor(Math.random()*caps.length)];
-  else pick=moves[Math.floor(Math.random()*moves.length)];
-  doMove(pick[0],pick[1],pick[2],pick[3]);
+function ai(){
+if(!on||over)return;const ms=allLegal(false);if(!ms.length)return;
+const lvl=parseInt(document.getElementById('level').value||'5');
+const caps=ms.filter(([r,c,nr,nc])=>B[nr][nc]);
+let pick;if(lvl>=3&&caps.length&&Math.random()<0.8)pick=caps[Math.floor(Math.random()*caps.length)];
+else pick=ms[Math.floor(Math.random()*ms.length)];
+doMove(pick[0],pick[1],pick[2],pick[3]);
 }
 function render(){
-  boardEl.innerHTML='';
-  const files='abcdefgh';
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    const d=document.createElement('div');
-    const light=(r+c)%2===0;
-    d.className='sq '+(light?'light':'dark');
-    const p=board[r][c];
-    if(p){ const span=document.createElement('span'); span.textContent=PIECES[p]; span.className=isWhite(p)?'piece-w':'piece-b'; d.appendChild(span); }
-    if(selected&&selected[0]===r&&selected[1]===c) d.classList.add('sel');
-    if(legal.some(([lr,lc])=>lr===r&&lc===c)){ d.classList.add(board[r][c]?'cap':'hint'); }
-    if(r===0&&c===0){ const s=document.createElement('span'); s.className='coord'; s.style.top='2px'; s.style.left='4px'; s.textContent='8'; d.appendChild(s); }
-    if(r===7&&c===0){ const s=document.createElement('span'); s.className='coord'; s.style.bottom='2px'; s.style.left='4px'; s.textContent='a'; d.appendChild(s); }
-    d.onclick=()=>onSquare(r,c);
-    boardEl.appendChild(d);
-  }
-  turnTxt.textContent=turn==='w'?'Brancas':'Pretas';
-  turnDot.style.background=turn==='w'?'#fff':'#000';
-  turnDot.style.border=turn==='w'?'2px solid #000':'2px solid #fff';
-  capturedEl.textContent='Peças capturadas: '+(capturedW.length?capturedW.map(x=>PIECES[x]).join(' '):'—')+' | '+(capturedB.length?capturedB.map(x=>PIECES[x]).join(' '):'—');
-  movesLog.innerHTML='<b>Histórico:</b> '+(history.length?history.join(' • '):'Clique em Jogar para começar.');
-  document.getElementById('scoreW').textContent=capturedW.length;
-  document.getElementById('scoreB').textContent=capturedB.length;
+el.innerHTML='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+const d=document.createElement('div');d.className='sq '+(((r+c)%2===0)?'light':'dark');
+const p=B[r][c];if(p){const s=document.createElement('span');s.textContent=P[p];s.className=isW(p)?'w':'b';d.appendChild(s)}
+if(sel&&sel[0]===r&&sel[1]===c)d.classList.add('sel');
+if(legal.some(([lr,lc])=>lr===r&&lc===c))d.classList.add(B[r][c]?'cap':'hint');
+d.onclick=()=>click(r,c);el.appendChild(d);
 }
-function onSquare(r,c){
-  if(!gameOn||over){ updateStatus('Clique em Jogar para começar.'); return; }
-  const mode=document.getElementById('mode').value;
-  if(mode==='ai'&&turn==='b'){ return; }
-  const p=board[r][c];
-  if(selected){
-    if(legal.some(([lr,lc])=>lr===r&&lc===c)){ doMove(selected[0],selected[1],r,c); selected=null; legal=[]; return; }
-    if(p&&((turn==='w'&&isWhite(p))||(turn==='b'&&isBlack(p)))){ selected=[r,c]; legal=legalMoves(r,c); render(); return; }
-    selected=null; legal=[]; render(); return;
-  }
-  if(p&&((turn==='w'&&isWhite(p))||(turn==='b'&&isBlack(p)))){ selected=[r,c]; legal=legalMoves(r,c); render(); }
+document.getElementById('turn').textContent=turn==='w'?'Brancas':'Pretas';
+document.getElementById('sW').textContent=capW.length;
+document.getElementById('sB').textContent=capB.length;
+document.getElementById('log').innerHTML='<b>Histórico:</b> '+(hist.length?hist.join(' • '):'—');
 }
-function updateStatus(t){ gameStatus.textContent=t; }
-document.getElementById('btnPlay').onclick=()=>{ startBoard(); };
-document.getElementById('btnNew').onclick=()=>{ startBoard(); };
-document.getElementById('btnUndo').onclick=()=>{
-  if(history.length<2){ updateStatus('Nada para voltar.'); return; }
-  // Volta simples: reinicia e rejoga até 1 lance antes - para celular, mais seguro reiniciar
-  updateStatus('Voltar: clique em Nova para recomeçar.');
-};
-startBoard();
-updateStatus('Pronto! Clique em Jogar. O tabuleiro 2D sempre aparece, mesmo sem 3D.');
+function click(r,c){
+if(!on||over){setStatus('Clique em Jogar.');return}
+if(document.getElementById('mode').value==='ai'&&turn==='b')return;
+const p=B[r][c];
+if(sel){
+if(legal.some(([lr,lc])=>lr===r&&lc===c)){doMove(sel[0],sel[1],r,c);sel=null;legal=[];return}
+if(p&&((turn==='w'&&isW(p))||(turn==='b'&&isB(p)))){sel=[r,c];legal=legalMoves(r,c);render();return}
+sel=null;legal=[];render();return;
+}
+if(p&&((turn==='w'&&isW(p))||(turn==='b'&&isB(p)))){sel=[r,c];legal=legalMoves(r,c);render();}
+}
+function setStatus(t){document.getElementById('status').textContent=t}
+document.getElementById('play').onclick=start;
+document.getElementById('new').onclick=start;
+start();
 </script>
 </body>
 </html>
