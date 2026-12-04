@@ -1,0 +1,58 @@
+<!-- FRONT-END DO SITE / FRONT DO JOGO - Duelo de Reis -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Duelo de Reis — Xadrez 3D Multiplayer Online</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="logo">♟️ Duelo de <span>Reis</span></div><div class="badge" id="statusBadge">● Local / IA pronto</div></header>
+<main>
+<div class="boardCol">
+  <div class="card" style="padding:10px">
+    <div class="row" style="margin-bottom:10px">
+      <select id="mode"><option value="ai">🤖 Contra IA</option><option value="online">🌐 Online</option><option value="local">👥 Local — 2 no celular</option></select>
+      <select id="timeControl"><option value="1+0">Bullet 1+0</option><option value="3+0">Blitz 3+0</option><option value="3+2">Blitz 3+2</option><option value="5+0" selected>Rápida 5+0</option><option value="10+0">Rápida 10+0</option><option value="15+10">Clássica 15+10</option></select>
+      <select id="aiLevel"><option value="1">IA Nv 1 — Iniciante</option><option value="3">IA Nv 3</option><option value="5" selected>IA Nv 5</option><option value="8">IA Nv 8 — Mestre</option></select>
+      <button class="primary" id="btnPlay">▶ Jogar</button><button id="btnNew">↻ Nova</button>
+    </div>
+    <div id="boardWrap"><canvas id="scene"></canvas><div class="promo" id="promoBox"><button data-p="Q">♛</button><button data-p="R">♜</button><button data-p="B">♝</button><button data-p="N">♞</button></div></div>
+    <div class="hud">
+      <div class="clock" id="clockW"><div>⚪ Brancas <span id="nameW">Você</span></div><div class="t" id="timeW">05:00</div></div>
+      <div class="clock" id="clockB"><div>⚫ Pretas <span id="nameB">IA</span></div><div class="t" id="timeB">05:00</div></div>
+    </div>
+    <div class="evalbar"><div id="evalWhite" style="width:50%"></div><div style="flex:1"></div></div>
+    <div class="row" style="margin-top:8px"><span class="chip" id="evalLabel">Avaliação: = 0.0</span><span class="chip" id="turnLabel">Vez: Brancas</span><span class="chip" id="checkLabel"></span></div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label>🎨 Tabuleiro</label><select id="boardTheme"><option value="wood">Madeira Nobre</option><option value="marble">Mármore</option><option value="metal">Metal Escovado</option></select>
+      <label>📷 Câmera</label><select id="cameraPreset"><option value="classic">Clássica 3D</option><option value="top">De cima (2D)</option><option value="cinematic">Cinemática</option></select>
+      <label><input type="checkbox" id="confirmMove"> Confirmar lance</label>
+      <label><input type="checkbox" id="soundOn" checked> 🔊 Som</label>
+      <label><input type="checkbox" id="ttsOn"> 🗣️ Narrar</label>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="btnHint">💡 Dica</button><button id="btnDraw">🤝 Empate</button><button id="btnResign">🏳️ Abandonar</button><button id="btnCopyPGN">📋 Copiar PGN</button><button id="btnFlip">🔄 Girar</button></div>
+    <p id="hintBox" style="color:#f5c518;font-size:14px;min-height:20px"></p>
+  </div>
+</div>
+<div class="side">
+  <div class="card"><h3 style="margin:0 0 8px">📜 Histórico — PGN</h3><div class="moves" id="movesList">Nenhum lance ainda.</div></div>
+  <div class="card"><h3 style="margin:0 0 8px">💬 Chat</h3><div class="moves" id="chatBox" style="max-height:120px"></div><div class="row" style="margin-top:8px"><input id="chatInput" placeholder="Boa sorte!..." style="flex:1"><button id="btnChat">Enviar</button></div></div>
+  <div class="card"><h3 style="margin:0 0 8px">🏆 Ranking</h3><div id="leaderboard">Carregando...</div><button id="btnLeader" style="margin-top:8px">Atualizar ranking</button></div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script type="module" src="js/board3d.js"></script>
+<script type="module" src="js/app.js"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+</body>
+</html>
