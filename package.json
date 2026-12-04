@@ -1,0 +1,15 @@
+{
+  "name": "duelo-de-reis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "db:migrate": "npx wrangler d1 execute duelo-de-reis-db --file=./schema.sql",
+    "db:local": "npx wrangler d1 execute duelo-de-reis-db --local --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
