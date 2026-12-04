@@ -16,7 +16,7 @@ DEFAULT_TIME_CONTROL = "5+0"
 [[d1_databases]]
 binding = "DB"
 database_name = "duelo-de-reis-db"
-database_id = "COLOQUE_O_ID_DO_D1_AQUI"
+database_id = "94986cb6-3900-43db-ab46-55c547edb6fe"
 migrations_dir = "./migrations"
 
 # --- R2 ---
